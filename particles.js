@@ -130,7 +130,7 @@ function fluid(t,dt){
  p.life-=dt
  ink.globalAlpha=.54*clamp(p.life*2);line(x*1100/nx,y*700/ny,p.x*1100/nx,p.y*700/ny,palette[(j+season)%4],j%4===0?1.8:.85,ink)
  }
- ink.globalAlpha=1;g.save();g.globalCompositeOperation='lighter';g.globalAlpha=page==='scene'?.65:1;g.drawImage(trails,0,0,W,H);g.restore()
+ ink.globalAlpha=1;g.save();g.globalCompositeOperation='lighter';g.globalAlpha=page==='scene'?.42:page==='lesson'?.23:.48;g.drawImage(trails,0,0,W,H);g.restore()
 }
 const modes=('ice wake swim ripple glide grow bloom sing swirl glide thunder flash bloom shift rainbow pond flap flap sing burrow vine bloom fall wind wake sing hush shed sing grow wind wake flap fire vapor rain wind dew sing dive fog wind glide glide fall hush burrow water glide tide bloom track fall curl ice icicle tide rainbow spiral snow snow track grow curl shed fountain glide draw sing nest dive freeze').split(' ')
 function spark(x,y,r,c){halo(x,y,r*5,c+'66');dot(x,y,r,c)}
@@ -151,7 +151,7 @@ function fallingLeaf(x,y,size,a,pink){
 function effects(mode,t,o,x,y,w){
  const px=W*input.x,py=H*input.y,ang=input.x*TAU,flow=input.wind
  const tint=angles[season],q=clock
- if(mode==='ice'||mode==='freeze'||mode==='icicle'){
+ if(idx!==0&&(mode==='ice'||mode==='freeze'||mode==='icicle')){
  if(t-lastIce>72&&t-input.active<180&&input.active){
  lastIce=t
  for(let a of input.tips.length&&o>.6?input.tips:[[input.x,input.y]])icePoints.push([a[0]*W,a[1]*H,t])
@@ -181,8 +181,9 @@ function effects(mode,t,o,x,y,w){
  for(let k=0;k<7;k++){let h=page==='scene'&&watch.p>0&&(!watch.found||t-watch.won<1700)?(idx===57?1-watch.p:watch.p):idx===57?1-input.x:input.x;ring(x,y+w*.18,w*(.58+k*.008),w*(.49+k*.008),'hsla('+k*42+',90%,66%,.62)',PI,PI+h*PI,2)}
  }
  if(mode==='fire'){
+ const fireTips=fiveTips(t)
  for(let i=0;i<115;i++){
- let [l,h,z]=motes[i],tip=input.tips[i%5]||[input.x,input.y],a=q*(.4+z)+i*2.4
+ let [l,h,z]=motes[i],tip=fireTips[i%5]||[input.x,input.y],a=q*(.4+z)+i*2.4
  let r=(.03+.47*o)*l*w
  g.globalAlpha=.7+.3*sin(q*3+i)
  spark((tip[0]*o+input.x*(1-o))*W+r*cos(a),(tip[1]*o+input.y*(1-o))*H+r*sin(a*1.5),1+2.4*h,'#fff686')
@@ -219,7 +220,7 @@ function scene(t,dt){
  let x=cx+u*((travel?.5:.14)*sx+sin(clock*.83+idx)*.017),y=cy+u*(sy*(travel?.37:.106)+.014*cos(clock+idx))
  let w=u*clamp(m.scale,.8,1.22)*(.76+o*.24)
  const teaching=page==='lesson'
- const bloom=teaching&&idx===6
+ const bloom=idx===6
  const wake=teaching&&tour.done?easeTour((t-tour.wonAt)/850):0
  if(bloom)w*=.82+.18*Math.max(wake,o)
  let a=m.wind*.1
@@ -238,7 +239,7 @@ function scene(t,dt){
  drawDial(t)
  g.save();g.globalCompositeOperation='lighter'
  g.globalAlpha=clamp(ease*(1-.81*scatter))
- if(bloom)g.globalAlpha*=.49+.51*Math.max(o,wake)
+ if(bloom)g.globalAlpha*=.22+.78*Math.max(o,wake)
  g.translate(x,y);g.rotate(a)
  if(mode==='shift'||mode==='rainbow'){
  const part=idx===57?1-m.x:m.x
@@ -288,7 +289,7 @@ function scene(t,dt){
  g.fillStyle=p.color;g.fillRect(X,Y,r,r)
  }
  g.restore()
- effects(mode,t,o,x,y,w)
+ effects(mode,t,o,x,y,w);seasonDetail(t,x,y,w,o)
  if(page==='scene'){signature(t,x,y,w);drawObservation(t,x,y,w)}
 }
 function guide(){
@@ -302,7 +303,7 @@ function guide(){
  }
  pt.forEach((p,i)=>dot(...p,i%4?2.6:5,i%4?'#c2fff9':'#ffda8c',c))
  }else{
- let o=.55+.44*sin(clock*2.1)
+ c.save();let o=.55+.44*sin(clock*2.1)
  if(page==='scene'){
  const m=rec.move,f=(clock*.58)%1
  if(m==='升'||m==='降')c.translate(0,(m==='升'?1:-1)*(f-.5)*-42)
@@ -315,7 +316,7 @@ function guide(){
  for(let i=0;i<4;i++){let x=41+i*20,y=69-[36,51,44,28][i]*o;c.lineTo(x,72);c.lineTo(x,y);c.quadraticCurveTo(x+8,y-18,x+16,y);c.lineTo(x+16,72)}
  c.quadraticCurveTo(121,104,101,123);c.lineTo(101,142);c.lineWidth=4;c.strokeStyle='#94efe4';c.stroke()
  for(let i=0;i<4;i++)dot(49+i*20,60-[36,51,44,28][i]*o,4,'#f6c774',c)
- c.restore()
+ c.restore();c.restore()
  }
 }
 function render(t){
@@ -327,12 +328,12 @@ function render(t){
  const dt=Math.min(.047,(t-prev)/1000);prev=t;clock+=dt
  if(t-input.active>80){input.wind*=Math.exp(-dt*4);input.v*=Math.exp(-dt*6)}
  energy=Math.max(energy*Math.exp(-dt*2),input.v,Math.abs(input.open-prevOp))
- g.clearRect(0,0,W,H);field()
+ g.clearRect(0,0,W,H);field();weatherLayer(t)
  if(page==='lesson')renderLesson(t,dt)
  if(page==='scene'){advanceObservation(t);scene(t,dt)}
  if(page!=='wheel')fluid(t,dt)
  plasma(t)
- if(page==='scene')traceFingers(t,dt)
+ if(page==='scene'){traceFingers(t,dt);afterglow(t)}
  if(page==='scene'&&!zen){drawStars(t);bloomTrio(t)}
  if(!$('guide').hidden)guide()
  prevX=input.x;prevY=input.y;prevOp=input.open

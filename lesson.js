@@ -9,7 +9,7 @@ const introText=[
  ['春 · 惊蛰 · 初候','桃始华','“华”在这里是开花的意思。惊蛰的<b>初候</b>，枝头第一批桃花迎着暖意，舒展开花瓣。'],
  ['春 · 惊蛰 · 二候','仓庚鸣','仓庚是黄鹂。桃花初开约五天后，古人听见枝头的黄鹂啼鸣，把这声春讯记作<b>二候</b>。'],
  ['春 · 惊蛰 · 三候','鹰化为鸠','惊蛰的<b>三候</b>，古人见鹰渐隐、鸠渐多，便想象鹰化成了鸠。其实它们是不同的鸟。'],
- ['惊蛰 · 回望三候','一气三候','看桃花初开，听黄鹂啼鸣，再看鹰隐鸠现。你刚刚走过了<b>惊蛰</b>的三候，合起来约十五天。']
+ ['惊蛰 · 回望三候','一气三候','看桃花初开，听黄鹂啼鸣，再看鹰隐鸠现。这就是<b>惊蛰</b>的三候。三段各约五天，合起来约十五天。']
 ]
 const tasks=['','唤醒桃花','唤来鸟鸣','拨动双影']
 const wonText=['','桃花开了 · 初候','黄鹂鸣春 · 二候','鹰隐鸠现 · 三候']
@@ -63,10 +63,13 @@ function toLesson(n){
  select(6+clamp(n-1,0,2))
  Object.assign(input,{x:.5,y:.5,open:n===1?.14:.88})
  $('lesson').dataset.stage=n
+ if(n===4&&[6,7,8].every(i=>marks.has(i)))$('lTitle').setAttribute('aria-label','已走过惊蛰三候，约十五天')
+ else $('lTitle').removeAttribute('aria-label')
  $('lOver').innerHTML='<i></i>'+over
  $('lTitle').textContent=title
  $('lBody').innerHTML='<p>'+body+'</p>'+(n===0?'<p>一年有<b>二十四个节气</b>，每个节气分三候。每候约五天，以一种物候为标记，合称<b>七十二候</b>。</p>':'')
  $('lPath').hidden=n===0
+ $('lPath').style.setProperty('--day',Math.min(n,3)*5)
  $('lPath').innerHTML=records.slice(6,9).map((r,i)=>'<button data-visit="'+(i+1)+'" '+(n===i+1?'aria-current="step"':'')+'><i class="tile" style="'+tile(r.i)+'"></i><span><small>'+r.phase+'</small>'+r.name+'</span></button>').join('<i class="interval">约五天</i>')
  $('skip').textContent=n===4?'进入轮盘':'跳过教程'
  $note.textContent=''
@@ -91,7 +94,7 @@ function primaryAction(){
  const n=tour.step
  if(n===4){if(tour.answered)finishLesson();return}
  if(n===0||tour.done)toLesson(n+1)
- else reward()
+ else lessonReward()
 }
 $('lesson').addEventListener('click',e=>{
  const b=e.target.closest('button')
@@ -114,10 +117,11 @@ $('lesson').addEventListener('click',e=>{
    $('lMain').focus({preventScroll:true})
  }
 })
-function reward(){
+function lessonReward(){
  const n=tour.step
  if(n<1||n>3||tour.done)return
  tour.done=true;tour.wonAt=now()
+ if(!marks.has(idx)){marks.add(idx);saveMarks()}
  if(n===1)input.open=1
  if(n===3)input.wind=.92
  playVoice(n);updateAction()
@@ -135,7 +139,7 @@ function lessonPointer(e){
  if(!p||p.id!==e.pointerId)return
  const lift=(p.y-y)*H/u,dx=(x-p.x)*W/u
  interact(x,y,tour.step===1?clamp(.2+lift*4):.9)
- if(tour.step===1?lift>.16:Math.abs(dx)>.18)reward()
+ if(tour.step===1?lift>.16:Math.abs(dx)>.18)lessonReward()
 }
 function releaseLesson(e){
  const p=tour.press
@@ -143,7 +147,7 @@ function releaseLesson(e){
  if(page!=='lesson'||!p||p.id!==e.pointerId||e.type==='pointercancel')return
  if(hypot(e.clientX-p.x*W,e.clientY-p.y*H)<10&&hypot(cx-e.clientX,cy-e.clientY)<u*.59){
    if(!tour.step)toLesson(1)
-   else reward()
+   else lessonReward()
  }
 }
 art.addEventListener('pointerup',releaseLesson)
@@ -170,11 +174,11 @@ function lessonHand(v,open,x,y,t){
  if(!n||n===4||v)return false
  interact(x,y,open)
  if(n===1){
-   if(open>.66){tour.opened||=t;if(t-tour.opened>280)reward()}
+   if(open>.66){tour.opened||=t;if(t-tour.opened>280)lessonReward()}
    else tour.opened=0
  }else{
    tour.left=Math.min(x,tour.left);tour.right=Math.max(x,tour.right)
-   if(tour.right-tour.left>.19)reward()
+   if(tour.right-tour.left>.19)lessonReward()
  }
  return false
 }
@@ -269,7 +273,7 @@ function lessonWheel(t){
    const n=focus[k],im=imgs[Math.floor(n/9)],d=im.naturalWidth/3
    const x=r*cos(a)*.674,y=r*sin(a)*.674+sin(clock+k)*r*.012
    const width=r*(recap?.49:.47)*(.35+.65*easeTour((age-.13*k)*1.65))
-   if(!d)continue
+   if(!im.complete||!d)continue
    halo(x,y,width*.71,col[k]+'47')
    g.save();g.globalCompositeOperation='lighter'
    g.drawImage(im,(n%3)*d+3,Math.floor(n%9/3)*d+3,d-6,d-6,x-width/2,y-width/2,width,width);g.restore()

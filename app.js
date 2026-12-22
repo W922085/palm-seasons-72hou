@@ -48,6 +48,8 @@ document.querySelector('.calendarHome').innerHTML=icon('sun')+'<span>今日物�
 $('seasonbar').innerHTML=seasons.map((s,j)=>'<button data-season="'+j+'" title="体验'+records[samples[j]].name+'">'+icon(j)+s+'生长收藏'[j]+'</button>').join('<i></i>')
 const angles=['#ffbcca','#93f8ae','#ffc478','#7fe3ff']
 function select(i,smooth=true){
+ document.body.classList.remove('quiet')
+ if(typeof yearTurn==='function')yearTurn(i)
  idx=(i+72)%72;rec=records[idx];backdrop(rec.season);started=now();nature.sync();resetTraces();garland=0
  Object.assign(input,{open:.93,scale:1,v:0,wind:0,trail:[],active:0,tips:[]})
  if(page==='wheel')dial(smooth)
@@ -74,10 +76,12 @@ function go(next,i=idx){
  all('.page').forEach(el=>el.hidden=el.id!==next)
  drag=null;lastActive=Date.now();select(i)
 }
+function saveMarks(){
+ try{localStorage.palmHou=JSON.stringify([...marks])}catch{}
+}
 function collect(){
  if(page!=='scene'||marks.has(idx)||!watch.found)return
- marks.add(idx);reward()
- try{localStorage.palmHou=JSON.stringify([...marks])}catch{}
+ marks.add(idx);saveMarks();reward()
 }
 const opening=new Set(records.filter(r=>'开合'.includes(r.move)).map(r=>r.i))
 function guideText(){
@@ -109,9 +113,9 @@ function atlas(f=season){
  $('recall').onclick=recall
 }
 function about(help=false){
- show(help?'手势指引':'掌中四时',(help?'<p>观候时，食指和中指分开比 V，其他手指收起，保持 0.7 秒即可前进一候。收起 V 后再比一次，就能继续。也可张开手掌移到画面最右侧，停留 1 秒切换，移回中央后可再次切换。末候之后进入下一个节气。想回看，用食指指向左箭头停留一秒。</p><p>张开或握拢手掌，控制花开与聚散。左右挥手，让风吹过画面。移动食指，引导飞鸟或画出冰纹。</p><p>轮盘中张掌从中间向右或向左挥动换一候，回到中央后可再挥。捏合拇指和食指绕圈换节气，比 V 进入观候。伸出食指指向按钮，停留一秒即可选择。双手拉开能放大物象。</p>':'<p>一候约五日，一气有三候。用手掌拨动四时，发现草木、鸟兽与风雨留下的七十二个时间记号。</p>')+
+ show(help?'手势指引':'掌中四时',(help?'<p>观候时，食指和中指分开比 V，其他手指收起，保持 0.7 秒即可前进一候。收起 V 后再比一次，就能继续。也可张开手掌移到画面最右侧，停留 1 秒切换，移回中央后可再次切换。末候之后进入下一个节气。想回看，用食指指向左箭头停留一秒。</p><p>张开或握拢手掌，控制花开与聚散。左右挥手，让风吹过画面。移动食指，引导飞鸟或画出冰纹。</p><p>轮盘中张掌从中间向右或向左挥动换一候，回到中央后可再挥。捏合拇指和食指绕圈换节气，比 V 进入观候。伸出食指指向按钮，停留一秒即可选择。双手拉开能放大物象。</p>':'<p>以手为媒，以粒子为形，以四时为境，让观众在交互中读懂中国人的时间智慧。</p><p>一候约五日，一气有三候。用手掌拨动四时，发现草木、鸟兽与风雨留下的七十二个时间记号。</p>')+
  '<p>点右上角扬声器听四季模拟声景。张开手掌，五指会各自拖出光迹，也可以在触屏上用多指绘光。打开万物图鉴，查看四时足迹、挑战温故小测。</p><p>按每一候的指引完成动作，收录印记并发现自然线索。点开物候手记可读古义、看科学解释。还可以碰触光环上的三颗星，唤起四季光效。</p><p>普通浏览时，拖动轮盘选择节气。上下拖动画面调节开合，左右滑动起风。方向键切换，空格键漫游，退出键返回。</p><small>今日物候按北京时间的近似太阳黄经推算，交节日起每五日换候，末候至下一节气。印记保存在本机。</small>'+
- '<div class="row"><button data-act="learn" class="outline">重看新手教程</button></div><div class="setting row"><label><input type="checkbox" id="exhibit" '+(exhibit?'checked':'')+'> 展览模式</label>无人操作约三十秒后回到初见</div><div class="row"><button data-act="cam" class="outline">'+(stream?'关闭摄像头':'开启手势体验')+'</button><button class="primary" data-act="close">知道了</button></div>')
+ '<div class="row"><button data-act="replay" class="outline">重看序章</button><button data-act="learn" class="outline">重看新手教程</button></div><div class="setting row"><label><input type="checkbox" id="exhibit" '+(exhibit?'checked':'')+'> 展览模式</label>无人操作约三十秒后回到初见</div><div class="row"><button data-act="cam" class="outline">'+(stream?'关闭摄像头':'开启手势体验')+'</button><button class="primary" data-act="close">知道了</button></div>')
  $('exhibit').onchange=e=>{exhibit=e.target.checked;lastActive=Date.now()}
 }
 function setTime(i){auto=false;select(i)}
@@ -131,11 +135,13 @@ function act(a){
  case 'enter':go('scene');break
  case 'next':setTime(idx+1);break
  case 'prev':setTime(idx-1);break
- case 'auto':auto=!auto;lastTick=now();if(page!=='scene')go('scene');controls();break
+ case 'auto':auto=!auto;if(auto)roamLeft=72;lastTick=now();if(page!=='scene')go('scene');controls();break
  case 'zen':zen=!zen;controls();break
  case 'atlas':auto=false;controls();atlas();break
  case 'about':about();break
  case 'help':about(true);break
+ case 'memory':mySeasons();break
+ case 'replay':modal.close();go('home');introFilm();break
  case 'reviewTerm':reviewTerm();break
  case 'detail':auto=false;controls();detail(idx);break
  case 'close':modal.close();break
@@ -156,7 +162,7 @@ document.addEventListener('click',e=>{
 modal.addEventListener('click',e=>{if(e.target===modal){let r=modal.getBoundingClientRect();if(e.clientX<r.x||e.clientX>r.right||e.clientY<r.y||e.clientY>r.bottom)modal.close()}})
 document.addEventListener('fullscreenchange',controls)
 document.addEventListener('keydown',e=>{
- if(modal.open)return
+ if(modal.open||document.getElementById('dawn'))return
  lastActive=Date.now()
  if(page==='lesson'){lessonKey(e);return}
  if(e.key==='Escape'){if(zen)act('zen');else go(page==='scene'?'wheel':'home')}
@@ -177,11 +183,12 @@ function interact(x,y,op,tips=[]){
  input.x=clamp(x);input.y=clamp(y);input.open=clamp(op);input.active=now();input.tips=tips
  input.trail.unshift([x,y,now()]);input.trail.length=Math.min(64,input.trail.length)
  lastActive=Date.now();touchStars(x*W,y*H,input.active)
+ if(page==='scene'&&!modal.open){resonate();rememberCurve(x,y)}
  if(tips.length&&page==='scene'&&!watch.demo&&now()-started>350)observeMotion(x,y,op,true)
 }
 function pointerInput(e){
  if(page==='lesson'){lessonPointer(e);return}
- if(page==='home'){input.x=e.clientX/innerWidth;input.y=e.clientY/innerHeight;input.active=now();return}
+ if(page==='home'){interact(e.clientX/W,e.clientY/H,.8);return}
  if(page!=='scene'||tracked||e.isPrimary===false||watch.demo&&e.type==='pointermove')return
  const x=e.clientX/innerWidth,y=e.clientY/innerHeight
  const pressed=e.buttons||e.type==='pointerdown'
@@ -192,7 +199,7 @@ $('art').onpointerdown=e=>{$('art').setPointerCapture(e.pointerId);pointerInput(
 $('art').onpointermove=pointerInput
 setInterval(()=>{
  if(modal.open)return
- if(auto&&now()-lastTick>8500){lastTick=now();select(idx+1)}
+ if(auto&&now()-lastTick>8500){lastTick=now();if(--roamLeft>0)select(idx+1);else mySeasons()}
  if(exhibit&&Date.now()-lastActive>30000&&page!=='home')go('home')
  if(exhibit&&page==='home'&&Date.now()-lastActive>9000){select(samples[(season+1)%4]);lastActive=Date.now()}
 },400)

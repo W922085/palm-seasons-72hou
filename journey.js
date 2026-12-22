@@ -10,7 +10,7 @@ function trailHead(){
   const n=seasonTotal(k)
   return '<button data-filter="'+k+'" class="seasonSeal '+(n===18?'earned':'')+'" style="--tint:'+angles[k]+';--pct:'+n/18*360+'deg"><i>'+icon(k)+'</i><span>'+earnedNames[k]+'<small>'+n+' / 18</small></span></button>'
  }).join('')
- return '<section class="journey"><div class="score"><strong>'+(marks.size===72?'四时圆满':marks.size?'我的四时足迹':'从一候开始')+'</strong><span>'+marks.size+' / 72 候　'+full+' / 24 节气</span></div><div class="seasonSeals">'+counts+'</div><div class="continue">'+(next?'<button data-index="'+next.i+'">探索未收录的候 · '+next.term+'「'+next.name+'」</button>':'<span>四季印记已集齐</span>')+'<button id="recall">温故小测</button></div></section>'
+ return '<section class="journey"><div class="score"><strong>'+(marks.size===72?'四时圆满':marks.size?'我的四时足迹':'从一候开始')+'</strong><span>'+marks.size+' / 72 候　'+full+' / 24 节气</span></div><div class="seasonSeals">'+counts+'</div><div class="continue">'+(next?'<button data-index="'+next.i+'">探索未收录的候 · '+next.term+'「'+next.name+'」</button>':'<span>四季印记已集齐</span>')+'<button data-act="memory">我的四时</button><button id="recall">温故小测</button></div></section>'
 }
 function markProgress(){
  const k=Math.floor(idx/3),n=records.slice(k*3,k*3+3).filter(r=>marks.has(r.i)).length
@@ -39,7 +39,7 @@ function recall(){
  let n=0,score=0
  function round(){
    if(n===quiz.length){
-     show('四时回望','<div class="recap"><h3>答对 '+score+' / '+n+' 题</h3><p>一年有二十四个节气，每个节气分三候。古人用花开、鸟鸣、结冰等自然变化，记下这七十二段时光。</p><div class="row"><button class="outline" data-filter="'+filter+'">回到足迹</button><button class="primary" data-index="'+(nextUnseen()?.i??idx)+'">继续观候</button></div></div>','memory')
+     show('四时回望','<div class="recap"><h3>答对 '+score+' / '+n+' 题</h3><p>一年有二十四个节气，每个节气分三候。古人用花开、鸟鸣、结冰等自然变化，记下这七十二段时光。</p><div class="row"><button class="outline" data-act="memory">我的四时</button><button class="primary" data-index="'+(nextUnseen()?.i??idx)+'">继续观候</button></div></div>','memory')
      return
    }
    const [q,yes,no,why,i]=quiz[n],options=Math.random()<.5?[yes,no]:[no,yes]
@@ -83,5 +83,5 @@ function reviewTerm(){
  auto=false;controls()
  const base=idx-idx%3,group=records.slice(base,base+3)
  const rows=group.map((r,j)=>'<button data-index="'+r.i+'"><i class="tile" style="'+tile(r.i)+'"></i><div><small>'+r.phase+'　约五日</small><strong>'+r.name+'</strong><p>'+r.insight+'</p></div></button>').join('')
- show(rec.term+' · 三候回望','<div class="trioSummary"><div class="ribbon">'+Array.from({length:15},(_,j)=>'<i style="--delay:'+j*.06+'s"></i>').join('')+'</div><p>每候约五日，三候合为一个节气。像这样走过二十四个节气，便是七十二候。</p>'+rows+'<div class="row"><button class="outline" data-act="atlas">四时足迹</button><button class="primary" data-index="'+((base+3)%72)+'">下一气 · '+records[(base+3)%72].term+'</button></div></div>','trioBook')
+ show(rec.term+' · 三候回望','<div class="trioSummary"><div class="ribbon">'+Array.from({length:15},(_,j)=>'<i style="--delay:'+j*.06+'s"></i>').join('')+'</div><p>每候约五日，三候合为一个节气。像这样走过二十四个节气，便是七十二候。</p>'+rows+'<div class="row"><button class="outline" data-act="memory">我的四时</button><button class="primary" data-index="'+((base+3)%72)+'">下一气 · '+records[(base+3)%72].term+'</button></div></div>','trioBook')
 }

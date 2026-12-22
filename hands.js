@@ -183,6 +183,7 @@ function handleHands(hands,t,worlds){
  pinch=dist(h[4],h[8])/base<(pinch?.57:.36)&&!point&&open>.17&&!stepping
  const xy=p=>[clamp((.85-p.x)/.7),clamp((p.y-.13)/.66)]
  const tips=[4,8,12,16,20].map(k=>xy(h[k]))
+ if(page==='lesson'&&!modal.open&&!stepping&&tour.step>0&&tour.step<4)input.tips=tips
  const [x,y]=tips[1],px=x*innerWidth,py=y*innerHeight
  const [u,v]=xy(h[9])
  const resting= Math.hypot(handX-u,handY-v)<.012
@@ -208,7 +209,7 @@ function handleHands(hands,t,worlds){
  const X=aim?px:u*innerWidth,Y=aim?py:v*innerHeight
  Object.assign(pointer.style,{display:'block',left:X+'px',top:Y+'px'})
  let b=point&&!stepping?document.elementFromPoint(X,Y)?.closest('button'):null
- if(modal.open&&(modal.classList.contains('fieldBook')||modal.classList.contains('atlas')||modal.classList.contains('memory'))&&point&&!b){
+ if(modal.open&&(modal.classList.contains('fieldBook')||modal.classList.contains('atlas')||modal.classList.contains('memory')||modal.classList.contains('souvenir'))&&point&&!b){
    const box=$('content'),rect=box.getBoundingClientRect()
    if(X>=rect.left&&X<=rect.right){
      const delta=Y>=rect.bottom-36?1:Y<=rect.top+32?-1:0
@@ -230,4 +231,3 @@ if(Number.isInteger(firstHou)&&firstHou>=1&&firstHou<=72){
  if(entryParams.has('read'))detail(idx)
 }else go(location.hash==='#wheel'||entryParams.get('view')==='wheel'?'wheel':'home')
 window.addEventListener('hashchange',()=>{if(location.hash==='#wheel')go('wheel')})
-requestAnimationFrame(render)
