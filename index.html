@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>《掌中四时》——基于手势识别的二十四节气七十二候交互设计</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%23204f46'/%3E%3Cpath d='M4 22L12 10L18 17L22 13L29 22Z' fill='%23fff5df'/%3E%3Ccircle cx='19' cy='9' r='3' fill='%23f67a55'/%3E%3C/svg%3E">
+<meta name="description" content="挥动手掌拨动四时，亲手唤醒桃花、流萤、落叶和冰晶。">
+<link rel="preload" as="font" crossorigin href="assets/title.woff2" type="font/woff2"><link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="neon.css"><link rel="stylesheet" href="lesson.css"><link rel="stylesheet" href="wheel.css"><link rel="stylesheet" href="field.css">
+<link rel="stylesheet" href="immersion.css"></head>
+<body data-page="home">
+<div id="land" aria-hidden="true"></div><div id="wash"></div>
+<canvas id="art" aria-label="四时互动景观"></canvas><video muted playsinline id="camera"></video>
+<header>
+<button id="brand" data-act="home" title="返回封面"><svg viewBox="0 0 52 52" fill="none" stroke="currentColor" stroke-width="1.45"><circle cx="26" cy="26" r="20" opacity=".6"/><g transform="rotate(-32 26 26)"><ellipse cx="26" cy="26" rx="25" ry="10"/><ellipse cx="26" cy="26" rx="10" ry="22"/></g><circle cx="26" cy="26" r="4" fill="#eec581"/><circle cx="45" cy="12" r="2" fill="currentColor"/></svg><span>二十四节气<i></i>七十二候</span></button>
+<nav id="nav"><button data-act="home">初见</button><button data-act="wheel">四时轮盘</button><button data-act="atlas">万物图鉴</button></nav>
+<nav id="tools">
+<button id="sound" aria-pressed="false" aria-label="开启环境音"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6"><path d="M3 9H7L12 5V19L7 15H3Z"/><path class="waves" d="M16 8Q20 12 16 16 M19 5Q26 12 19 19"/><path class="mute" d="M16 10L21 15M16 15L21 10"/></svg><span>四时声</span></button>
+<button data-act="cam" id="cam" title="开启手势体验" hidden></button>
+<button data-act="full" id="full" title="全屏体验" data-icon="full"></button>
+<button data-act="about" title="作品与设置" data-icon="info"></button>
+</nav></header>
+<main>
+<section class="page" id="home">
+<div id="hero">
+<div class="eyebrow"><i></i>自然物候交互艺术</div>
+<div class="headline"><h1>掌中四时</h1></div>
+<p class="poem">掌中有四时<span>，</span>指间生万物</p>
+<div class="actions"><button class="primary" data-act="start" data-icon="hand">开启手势体验</button><button class="outline" data-act="touch" data-icon="compass">触屏或鼠标体验</button></div>
+<button id="learnEntry" data-act="learn"><span>新手教程</span>何为七十二候？</button>
+</div>
+<div id="seasonbar" aria-label="进入四季代表候"></div>
+<button class="calendarHome" data-act="today"></button>
+</section>
+
+<section class="page" id="wheel" hidden>
+<div id="disk"><div id="spin"><svg id="rings" viewBox="-250 -250 500 500"></svg><div id="labels"></div></div>
+<div id="hub">
+<canvas id="dialArt" aria-hidden="true"></canvas>
+<small id="wheelHou"></small><h2 id="wheelName"></h2>
+<button data-act="enter" class="primary">进入观候</button></div></div>
+<article id="almanac" aria-label="当前节气与三候">
+ <div id="termMeta"><span id="wheelSeason"></span><span id="termCount"></span></div>
+ <div id="termTop"><h2 id="termName"></h2><div>一气三候<span>约十五天</span></div></div>
+ <div id="branches" role="group" aria-label="每候约五天"></div>
+ <p id="houText" aria-live="polite"></p>
+ <div id="dialActions"><button class="primary" id="fiveDays" data-act="next"></button><button id="wheelCam" data-act="cam"></button></div>
+</article>
+<div id="wheelTools"><button id="wheelHelp" data-act="dialHelp" aria-label="查看轮盘玩法"><span id="wheelNote"></span><span aria-hidden="true">?</span></button></div>
+<div id="seasonWin" role="status" hidden></div>
+<div class="foot"><button data-act="today" data-icon="sun">今日物候</button><button data-act="auto" data-icon="play">四季漫游</button></div>
+<button class="atlasLink" data-act="atlas" data-icon="grid">万物图鉴</button>
+</section>
+<section class="page" id="scene" hidden>
+<article id="intro"><div id="counter"></div><div id="meta"></div><h2 id="name"></h2><p id="brief"></p><button data-act="detail" class="detail">物候手记</button><button id="mark" data-act="atlas"></button></article>
+<div class="foot"><button data-act="wheel" data-icon="compass">四时轮盘</button><button data-act="atlas" data-icon="grid">万物图鉴</button></div>
+<button id="observe" aria-live="polite"><span id="aim"></span><span id="aimLabel"></span></button>
+<div id="starTask" hidden><span id="taskLabel"></span><i></i><i></i><i></i></div>
+<div id="timeline"></div><div id="more"><button data-act="auto" id="play"></button><button data-act="zen" data-icon="eye">静观</button></div>
+</section>
+<section class="page" id="lesson" hidden aria-label="认识七十二候">
+<div id="lessonBar"><button id="hear" aria-pressed="false"></button><button data-act="leave" id="skip">跳过教程</button></div>
+<div id="lessonCopy">
+<div class="eyebrow" id="lOver"></div>
+<h2 id="lTitle" tabindex="-1"></h2>
+<div id="lBody"></div>
+</div>
+<div id="lessonAction">
+<div id="lPrompt"><canvas width="120" height="120" id="lHand" aria-hidden="true"></canvas><div><strong id="lTip"></strong><span id="lNote" role="status"></span></div></div>
+<div id="lButtons"></div>
+</div>
+<div id="lPath" aria-label="惊蛰三候"></div>
+</section>
+<aside id="guide" hidden>
+<div class="gTop"><b>手势指引</b><button data-act="fold" title="收起指引" data-icon="minus"></button></div>
+<div class="gBody"><canvas id="demo" width="148" height="152"></canvas><div><strong id="motion"></strong><p id="response"></p></div></div>
+<button type="button" id="stepHint" hidden><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="M8 18 4 6Q4 2 8 4L15 16 19 3Q22 0 23 4L21 14Q25 12 26 17Q30 16 29 21C28 32 10 34 7 24L5 20Q5 16 9 17L17 20Q20 25 12 23M21 14L20 20Q21 24 24 21L26 17M24 21Q25 25 28 23"/></svg><span id="stepText"></span><span class="forward" aria-hidden="true">›</span></button><div id="altStep" hidden></div>
+<div id="meter" hidden><span></span></div><div id="diagnostic"></div>
+<div class="gBottom"><span id="status"></span><button data-act="help">全部手势</button></div>
+<button id="toggleTrack" data-act="cam"></button></aside>
+<button id="unfold" hidden data-icon="hand" data-act="fold" title="手势指引"></button>
+<button id="restore" hidden data-act="zen">退出静观</button>
+</main>
+<dialog id="modal" aria-labelledby="modalTitle"><div id="dialogTop"><h2 id="modalTitle"></h2><button data-act="close" title="关闭" data-icon="close"></button></div><div id="content"></div></dialog>
+<div id="jump" hidden role="status"></div><div id="toast" role="status"></div><div id="pointer"></div>
+<script src="calendar.js"></script><script src="app.js"></script><script src="particles.js"></script><script src="orbit.js"></script><script src="lesson.js"></script><script src="wheel.js"></script><script src="references.js"></script><script src="field.js"></script><script src="journey.js"></script><script src="sound.js"></script><script src="traces.js"></script><script src="hands.js"></script>
+</body></html>

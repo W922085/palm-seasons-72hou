@@ -1,0 +1,81 @@
+#starTask{display:none}
+#observe{
+ position:absolute;bottom:calc(4% + 81px);left:50%;transform:translateX(-50%);
+ padding:8px 16px;max-width:96vw;gap:9px;font:14px/1.4 var(--sans);letter-spacing:.04em;
+ color:#cffff8;border:1px solid #73fdfd5e;background:#031322df;white-space:nowrap;border-radius:30px;
+ display:flex;align-items:center;justify-content:center;box-shadow:0 3px 14px #03111e55
+}
+#observe.ready:after{content:"点按演示";font-size:.85em;color:#ffdba0;border-left:1px solid #80e8e95c;padding-left:10px}
+#observe:hover{border-color:#8aeee8}
+#observe.found{color:#ffdb96;border-color:#ffd78a88}
+#aim{height:17px;width:17px;border-radius:50%;background:conic-gradient(#ffd785 var(--arc,0deg),#80e1ef55 0);position:relative;flex:none}
+#aim:before,#aim:after{content:"";position:absolute;inset:2px;background:#092335;border-radius:50%}
+#aim:after{inset:6px;background:currentColor;box-shadow:0 0 10px currentColor}
+#intro.discovered #brief{color:#ffe0a8;animation:discovery .6s ease}
+@keyframes discovery{from{opacity:.25;transform:translateY(5px)}}
+#modal.fieldBook{width:min(92vw,610px)}
+.fieldBook #content{padding-top:10px}
+.readHead,.readPair,.tryField{display:flex;align-items:center;gap:14px}
+.readHead{border-bottom:1px solid #85dcfb2e;padding-bottom:12px}
+.readHead .tile{width:92px;mask-image:radial-gradient(ellipse,black 46%,transparent 73%)}
+.readHead b,.fieldBook h3{font:600 15px/1.8 var(--song);letter-spacing:.1em;color:#8ef4ea}
+#content .readHead p{font:18px/1.7 var(--song);margin-top:4px}
+.fieldBook section{margin-top:15px}
+.fieldBook h3 span{font:18px/1.6 var(--song);color:#ffd280;letter-spacing:.06em}
+.fieldBook #content section p{margin:4px 0;line-height:1.8}
+.tryField{width:100%;margin-top:19px;border:1px solid #75fdec69;border-radius:9px;background:#153948a6;min-height:46px;color:#a8fff5;font-size:15px;justify-content:center;padding:8px}
+.tryField:hover{background:#20495e}
+.tryField strong{color:#ffda92;font-weight:500}
+.readPair{justify-content:space-between;flex-wrap:wrap;gap:0}
+.readPair button{font-size:14px;color:#b6ebe9;min-height:43px}
+.fieldBook footer{font:13px/1.95 var(--sans);color:#bcd1e0;border-top:1px solid #72e4ff30;padding-top:10px}
+.fieldBook footer a{color:#a7e4f3;text-underline-offset:4px;text-decoration-color:#a7e4f366}
+.fieldBook footer a:hover,.readPair button:hover{color:#fff2c0}
+.fieldBook #content footer small{line-height:1.65;margin-bottom:0;font-size:13px}
+@media(max-width:1100px){
+ #observe{font-size:12px;padding:6px 12px;gap:6px;bottom:calc(3% + 76px)}
+}
+@media(orientation:portrait),(max-width:700px){
+ #observe{bottom:calc(18.5% + 92px);font-size:clamp(10px,3vw,13px);gap:6px;letter-spacing:0;padding:6px 10px}
+ #observe.ready:after{font-size:1em;padding-left:6px}
+ .readHead .tile{width:65px}
+ #content .readHead p{font-size:16px}
+ .fieldBook #content section p{font-size:15px}
+ .tryField{font-size:14px;gap:7px}
+}
+@media(max-height:740px) and (orientation:portrait){
+ #observe{bottom:calc(9.5% + 150px)}
+}
+@media(max-height:550px) and (orientation:landscape){
+ #observe{bottom:calc(2% + 49px);font-size:11px;padding:4px 9px}
+}
+@media(max-height:690px){
+ #intro.discovered #brief{display:block;line-height:1.4!important;font-size:13px!important;letter-spacing:0;text-shadow:0 1px 4px #031321}
+}
+@media(prefers-reduced-motion:reduce){#intro.discovered #brief{animation:none}}
+
+#checkField{margin-top:16px;padding:12px 0 16px;border-block:1px solid #72e4ff27}
+#checkField p{font:16px/1.6 var(--song);margin:3px 0 9px}
+#checkField div{display:flex;flex-wrap:wrap;gap:8px}
+#checkField button{font-size:14px;color:#d4f7ff;border:1px solid #82e8fe45;background:#0c2439;border-radius:18px;min-height:36px;padding:4px 14px}
+#checkField button:hover,#checkField button.key{border-color:#8af4db;color:#93ffe8;background:#114039}
+#checkField button.key:before{content:'✓ ';margin-right:4px}
+#checkField button.mistake{color:#ffc4a0;border-color:#ffc4a0}
+#checkField output:not(:empty){display:block;margin-top:12px;color:#ffdf9f;font-size:14px;line-height:1.65}
+
+.readHead em{font:13px var(--sans);color:#bad0dd;white-space:nowrap}
+.readTip{font-size:13px;text-align:center;color:#ffda94;margin:3px 0}
+.fieldBook #content{scrollbar-color:#285576 transparent;scrollbar-width:thin;overscroll-behavior:contain}
+.fieldBook h3 span{display:inline-block}
+@media(max-width:450px){
+ .readHead{gap:9px}
+ .readHead b,.readHead em{font-size:13px;letter-spacing:.02em}
+ .fieldBook #dialogTop{padding:14px 16px 10px}
+ .fieldBook h3 span{font-size:16px;letter-spacing:.01em}
+ .fieldBook #dialogTop h2{font-size:clamp(19px,6.4vw,26px)}
+ #content .readHead p{font-size:15px}
+}
+@media(max-width:360px){
+ .readHead em{display:block}
+ #checkField button{font-size:13px;padding:3px 10px}
+}
