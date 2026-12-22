@@ -2,7 +2,15 @@
 const art=$('art'), g=art.getContext('2d'),demo=$('demo').getContext('2d')
 const {sin,cos,PI,hypot}=Math, rand=i=>{let v=sin(i*433.17+123.15)*12316;return v-Math.floor(v)}
 let W,H,u,cx,cy,dpr,clock=0,prev=0,shown=-1,points=[],front=null,energy=0,prevX=.5,prevY=.5,prevOp=1,flowLive=false,icePoints=[],lastIce=0,portrait=false
-const imgs=artSheets.map(src=>{let im=new Image();im.src=src;return im})
+const imgs=artSheets.map(src=>{
+ const im=new Image()
+ im.onerror=()=>{
+   im.onerror=null
+   setTimeout(()=>{im.src=src},1300)
+ }
+ im.src=src
+ return im
+})
 const palette=['#8ef4ea','#efb573','#ffa7c9','#b7dfff']
 function fit(){
  W=innerWidth;H=innerHeight;dpr=Math.min(devicePixelRatio,1.6,Math.sqrt(3400000/(W*H)))
@@ -26,7 +34,8 @@ function specimen(){
    return true
  }
  const im=imgs[Math.floor(idx/9)]
- if(!im.naturalWidth)return false
+ // 图片头已下载时尺寸可能可用，但画布仍拿不到像素。
+ if(!im.complete||!im.naturalWidth)return false
  const side=im.naturalWidth/3
  front=document.createElement('canvas');front.width=front.height=410
  let c=front.getContext('2d',{willReadFrequently:true})
@@ -194,7 +203,16 @@ function effects(mode,t,o,x,y,w){
  g.globalAlpha=1
 }
 function scene(t,dt){
- if(idx!==shown&&!specimen())return
+ if(idx!==shown&&!specimen()){
+   if(page==='scene'&&t-started>500){
+     const im=imgs[Math.floor(idx/9)]
+     g.save()
+     g.font='14px sans-serif';g.textAlign='center';g.fillStyle='#bce8e2'
+     g.fillText(im.complete&&t-started>3500?'图像未载入，请刷新重试':'正在载入物候图像…',cx,cy)
+     g.restore()
+   }
+   return
+ }
  const mode=modes[idx],m=input,open=clamp(m.open),o=auto&&t-m.active>1700?.67+.32*sin(clock*1.3):open
  const pct=clamp((t-started)/600),ease=1-(1-pct)**3
  let sx=(m.x-.5),sy=m.y-.5,travel=['glide','dive','swim','track','wake','flap'].includes(mode)

@@ -202,7 +202,7 @@ function wheelPose(t,x,y,px,py,open,pointing,pinched,old,stepping){
 // 从每一候的原画采样，让星屑由外向内拼成物象。
 function prepareDialArt(){
  const source=imgs[Math.floor(idx/9)]
- if(!source.naturalWidth)return false
+ if(!source.complete||!source.naturalWidth)return false
  const side=source.naturalWidth/3
  const layer=document.createElement('canvas')
  layer.width=layer.height=300
