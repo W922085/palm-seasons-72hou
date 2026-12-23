@@ -1,0 +1,13 @@
+<!doctype html><html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>掌中四时 · 交互演示</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;min-height:100svh;background:radial-gradient(ellipse at 50% 30%,#10283a,#020716 77%);color:#eff9fc;font-family:"Microsoft Yahei",sans-serif;display:grid;place-items:center}main{width:min(100%,1100px);padding:36px 0}header,footer{margin:0 5%;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1{font:normal clamp(28px,6vw,43px) SimSun,serif;letter-spacing:.15em;color:#fffdf0;margin:0}
+span{font-size:14px;letter-spacing:1px;color:#96fff1}video{display:block;width:100%;aspect-ratio:16/9;background:#010415;margin:26px 0;box-shadow:0 6px 36px #01041566}p{font-size:15px;line-height:1.75;color:#c4dfef;margin:0}a{color:#96fff1;text-decoration:underline;text-underline-offset:5px;padding:9px 0;font-size:16px}#err{margin:18px 5%}@media(orientation:landscape) and (max-height:580px){main{padding:0}video{height:100svh;object-fit:contain;margin:0}header{display:none}footer{margin:16px}}
+</style></head><body><main>
+<header><h1>掌中四时</h1><span>交互演示 · 无声版</span></header>
+<video muted autoplay controls playsinline webkit-playsinline x5-playsinline preload="metadata" poster="cover.jpg" src="silent.mp4" aria-label="掌中四时，三分钟带字幕交互演示"></video>
+<p id="err" hidden>视频未能加载。<a href="silent.mp4">直接打开视频</a></p>
+<footer><p>全片 3 分钟，含中文字幕。<br>轻触画面播放，横屏观看更清楚。</p><a href="../">进入交互体验 →</a></footer>
+</main><script>const v=document.querySelector('video');v.addEventListener('error',()=>document.querySelector('#err').hidden=false);if(v.error)document.querySelector('#err').hidden=false;</script></body></html>
